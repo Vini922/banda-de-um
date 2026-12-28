@@ -49,6 +49,9 @@ p{margin:0;color:var(--soft);font-size:15px;max-width:65ch}h2{font-size:19px;mar
 #lays span{position:absolute;inset:9px;display:block}#lays s{position:absolute;background:var(--soft);border:1.5px solid var(--deep);border-radius:3px}
 #lays [aria-pressed=true]{border:2px solid var(--sun)}#lays [aria-pressed=true] s{background:var(--sun)}
 #meter{height:12px;border-radius:6px;background:var(--deep);overflow:hidden}#meter i{display:block;height:100%;width:0;background:#10b981}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--deep);padding:4px;border-radius:14px}.seg button{border:0}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#nets{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}#nets button{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px;align-items:center;text-align:left;padding:10px 12px;font-size:15px}#nets s{grid-row:1/3;justify-self:center;border:2px solid var(--soft);border-radius:4px;height:30px}#nets small{color:var(--soft);font-size:13px;font-weight:500}#nets [aria-pressed=true]{border-color:var(--sun);box-shadow:inset 0 0 0 1px var(--sun)}#nets [aria-pressed=true] s{border-color:var(--sun);background:var(--sun)}
+#warn{background:var(--deep);border:1px solid var(--sun);border-radius:14px;padding:12px 14px;display:grid;gap:10px}#warn p{color:var(--ink)}
 #tuner{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 12px;align-items:center;background:var(--deep);border:1px solid var(--line);border-radius:16px;padding:10px 14px}#tnote{font-size:36px;line-height:1;font-weight:800;grid-row:1/3}#tnote small{font-size:16px;color:var(--soft)}#tbar{position:relative;height:16px;border-radius:8px;background:#1e293b}#tbar::after{content:"";position:absolute;left:calc(50% - 1px);top:-3px;bottom:-3px;width:2px;background:var(--soft)}#tbar i{position:absolute;top:0;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--soft);z-index:1}#tmsg{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 fieldset{border:1px solid var(--line);border-radius:16px;margin:0;padding:6px 14px 14px;display:grid;gap:12px}legend{font-weight:700;padding:0 6px}
 #toast{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));margin:auto;max-width:520px;background:var(--ink);color:#020617;border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:9}
@@ -63,8 +66,12 @@ dialog video{width:100%;max-height:50vh;background:#000;border-radius:10px}
 <section id="right">
 <div id="recp" class="pane" hidden><h2 id="rect">Gravar</h2><div id="meter"><i></i></div>
 <div id="tuner"><span id="tnote">–</span><div id="tbar"><i></i></div><span id="tmsg">Afinador: toque uma corda ou cante uma nota</span></div>
-<div class="row"><button id="go" class="red">Gravar</button><button id="flipc">Virar câmera</button><button id="cancel">Fechar câmera</button></div>
-<div id="recopt" class="pane"><div class="two"><label>Microfone<select id="mic"></select></label><label>Câmera<select id="cam"></select></label></div>
+<div class="seg" id="facing"><button data-f="user">Frontal</button><button data-f="environment">Traseira</button></div>
+<div class="row"><button id="go" class="red">Gravar</button><button id="torch" aria-pressed="false" hidden>Lanterna</button><button id="cancel">Fechar câmera</button></div>
+<label id="zmw" hidden><span>Zoom da câmera <b id="zmv"></b></span><input type="range" id="zm"></label>
+<div id="recopt" class="pane"><div class="two"><label id="camw">Lente<select id="cam"></select></label><label>Microfone<select id="mic"></select></label><label>Qualidade<select id="vres"><option value="720">HD 720p</option><option value="1080">Full HD 1080p</option></select></label><label>Quadros por segundo<select id="vfps"><option value="24">24 (cinema)</option><option value="30">30 (padrão)</option><option value="60">60 (mais fluido)</option></select></label></div>
+<p id="cinfo" role="status"></p>
+<label class="ck" id="mirw"><input type="checkbox" id="mirf">Salvar a frontal espelhada, como na prévia</label>
 <label class="ck"><input type="checkbox" id="click">Metrônomo durante a gravação</label>
 <p>Use fone com fio. Sem fone, o som das outras janelas vaza para esta gravação.</p></div></div>
 <div id="trp" class="pane" hidden><div class="row"><h2 style="flex:1">Janela <span id="tn"></span></h2><button id="tclose">Fechar</button></div>
@@ -86,14 +93,15 @@ dialog video{width:100%;max-height:50vh;background:#000;border-radius:10px}
 <label><span>Atraso corrigido <b id="latv"></b></span><input type="range" id="lat" min="0" max="500" step="1"></label>
 <div class="row"><button id="cal" class="main">Calibrar</button><span id="calr" role="status"></span></div>
 <label class="ck"><input type="checkbox" id="echo">Cancelar eco (só se gravar sem fone; piora o som)</label></div>
-<div id="p-exp" class="pane"><p>A exportação leva o tempo da música. Deixe esta tela aberta até terminar.</p>
+<div id="p-exp" class="pane"><h2>Para onde vai o vídeo?</h2><div id="nets"></div><p id="nnote"></p><div id="warn" hidden><p></p><div class="row"><button id="fit"></button></div></div>
+<h2>Trecho</h2>
 <div class="row"><button id="min">Começar aqui</button><button id="mout">Terminar aqui</button><button id="mclr">Limpar cortes</button></div><p id="cut"></p>
-<label>Resolução<select id="res"><option value="1080">1080p</option><option value="720">720p (mais leve)</option></select></label>
+<div class="two"><label>Resolução<select id="res"><option value="1080">1080p</option><option value="720">720p (mais leve)</option></select></label><label>Quadros por segundo<select id="xfps"><option value="30">30</option><option value="60">60</option></select></label></div><p>A exportação leva o tempo do trecho. Deixe esta tela aberta até terminar.</p>
 <button id="exp" class="main">Exportar vídeo</button></div></div>
 </section></main>
 <div id="toast" role="status" hidden><span></span><button hidden></button></div>
 <dialog id="ask"><div class="pane"><h2>Começar um novo projeto?</h2><p>As gravações atuais serão apagadas deste aparelho. Exporte o vídeo antes, se ainda não exportou.</p><div class="row"><button id="yes" class="red">Apagar e começar</button><button id="no">Cancelar</button></div></div></dialog>
-<dialog id="out"><div class="pane"><h2>Vídeo pronto</h2><video id="ov" controls playsinline></video><div class="row"><button id="share" class="main">Compartilhar ou salvar</button><button id="down">Baixar arquivo</button><button id="oclose">Fechar</button></div></div></dialog>
+<dialog id="out"><div class="pane"><h2>Vídeo pronto</h2><video id="ov" controls playsinline></video><p id="onote"></p><div class="row"><button id="share" class="main">Compartilhar ou salvar</button><button id="down">Baixar arquivo</button><button id="oclose">Fechar</button></div></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -101,8 +109,8 @@ const COL=['#1e293b','#0f172a','#172033','#0f172a','#1e293b','#172033','#172033'
 const grid=(c,r)=>Array.from({length:c*r},(_,i)=>[i%c/c,(i/c|0)/r,1/c,1/r]);
 const LAY={um:grid(1,1),lado:grid(2,1),pilha:grid(1,2),tres:grid(1,3),tresL:grid(3,1),foco:[[0,0,1,.6],[0,.6,.5,.4],[.5,.6,.5,.4]],focoL:[[0,0,.6,1],[.6,0,.4,.5],[.6,.5,.4,.5]],quatro:grid(2,2),cinco:[[0,0,1,.5],[0,.5,.25,.5],[.25,.5,.25,.5],[.5,.5,.25,.5],[.75,.5,.25,.5]],seis:grid(2,3),seisL:grid(3,2),nove:grid(3,3)};
 const MAXREC=360;
-const newP=()=>({key:0,sc:'cro',lay:'lado',asp:'1:1',gap:6,gcol:'#000000',in:0,out:null});
-let P=newP(),C={bpm:90,beats:4,click:false,lat:null,echo:false,mic:'',cam:'',face:'user',res:'1080',tab:'mix'};
+const newP=()=>({key:0,sc:'cro',net:'livre',lay:'lado',asp:'1:1',gap:6,gcol:'#000000',in:0,out:null});
+let P=newP(),C={bpm:90,beats:4,click:false,lat:null,echo:false,mic:'',cam:'',face:'user',vres:'720',vfps:30,mirf:false,xfps:30,res:'1080',tab:'mix'};
 let T={},ctx,master,mix,conv,sel=null,live=null,tp=null,pos=0,busy=false,wl=null;
 
 /* armazenamento local */
@@ -215,17 +223,17 @@ $('tsl').innerHTML=SL.map(([k,n,a,b])=>`<label><span>${n} <b id="v-${k}"></b></s
 let rs;SL.forEach(([k,,,,u])=>{$('s-'+k).oninput=e=>{const t=T[sel];if(!t)return;t[k]=+e.target.value;$('v-'+k).textContent=t[k]+u;save();frame(t);if(ctx)levels();if(k==='nudge'||k==='vt'){clearTimeout(rs);rs=setTimeout(async()=>{if(tp?.mode==='play'){const p=now();halt();await play(p)}else if(!tp)prep(pos)},250)}};});
 const track=()=>{const t=T[sel];$('trp').hidden=!t||!!live;if(!t)return;tstat();$('tn').textContent=sel+1;$('tname').value=t.name;$('tmir').checked=t.mir;SL.forEach(([k,,,,u])=>{$('s-'+k).value=t[k];$('v-'+k).textContent=t[k]+u});$('tswap').innerHTML='<option value="">Escolher janela</option>'+LAY[P.lay].map((_,i)=>i===sel?'':`<option value="${i}">Janela ${i+1}</option>`).join('')};
 const mixer=()=>{const m=$('mix');m.textContent='';for(const k of Object.keys(T).map(Number).filter(k=>k<cellsN())){const t=T[k],d=document.createElement('div');d.className='track';d.innerHTML='<button class="nm"></button><button class="sq" title="Mudo">M</button><button class="sq" title="Solo">S</button><input type="range" min="0" max="150">';const[n,a,s,r]=d.children;n.textContent=t.name;n.onclick=()=>{sel=k;ui()};a.setAttribute('aria-pressed',t.mute);s.setAttribute('aria-pressed',t.solo);a.setAttribute('aria-label','Mudo: '+t.name);s.setAttribute('aria-label','Solo: '+t.name);r.setAttribute('aria-label','Volume: '+t.name);const up=()=>{if(ctx)levels();save();ui()};a.onclick=()=>{t.mute=!t.mute;up()};s.onclick=()=>{t.solo=!t.solo;up()};r.value=t.vol;r.oninput=()=>{t.vol=+r.value;if(ctx)levels();save()};m.append(d)}$('mixe').hidden=act().length>0};
-const ui=()=>{cells();mixer();track();const has=act().length>0;$('recp').hidden=!live;$('tabs').hidden=!!live||sel!==null;$('play').textContent=tp?.mode==='play'?'Pausar':'Tocar';$('play').disabled=!has||!!live||busy;$('seek').disabled=!!live||busy||!has;$('novo').disabled=!!live||busy;$('exp').disabled=!has||busy;
+const ui=()=>{camOn();cells();mixer();track();const has=act().length>0;$('recp').hidden=!live;$('tabs').hidden=!!live||sel!==null;$('play').textContent=tp?.mode==='play'?'Pausar':'Tocar';$('play').disabled=!has||!!live||busy;$('seek').disabled=!!live||busy||!has;$('novo').disabled=!!live||busy;$('exp').disabled=!has||busy;
  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.t===C.tab;b.setAttribute('role','tab');b.setAttribute('aria-selected',on);$('p-'+b.dataset.t).hidden=!on});
  $('asp').value=P.asp;$('gap').value=P.gap;$('gapv').textContent=P.gap;$('gcol').value=P.gcol;$('bpm').value=C.bpm;$('beats').value=C.beats;$('click').checked=C.click;$('echo').checked=C.echo;$('res').value=C.res;$('lat').value=lat();$('latv').textContent=lat()+' ms'+(C.lat==null?' (estimado)':'');
  $('lays').innerHTML=Object.entries(LAY).map(([k,r])=>`<button data-l="${k}" aria-label="${r.length} janelas" aria-pressed="${k===P.lay}"><span>${r.map(q=>`<s style="left:${q[0]*100}%;top:${q[1]*100}%;width:${q[2]*100}%;height:${q[3]*100}%"></s>`).join('')}</span></button>`).join('');
  const h=Object.keys(T).length-act().length;$('hid').textContent=h?`${h} gravação(ões) fora deste layout continuam guardadas e voltam em um layout maior.`:'';
- $('cut').textContent=`O vídeo vai de ${fmt(P.in)} até ${fmt(Math.min(P.out??end(),end()))}.`;if(!tp)paintPos(pos)};
+ $('cut').textContent=`O vídeo vai de ${fmt(P.in)} até ${fmt(Math.min(P.out??end(),end()))}.`;$('xfps').value=C.xfps;netUI();if(!tp)paintPos(pos)};
 
 /* tocar */
 const play=async from=>{if(from>=end()-.05)from=0;session(live?'play-and-record':'playback');await wake();busy=true;await prep(from);busy=false;start(from,ctx.currentTime+.12,'play',null,end());ui()};
 $('play').onclick=()=>tp?halt():play(pos);
-$('seek').oninput=async e=>{const p=+e.target.value,was=tp?.mode==='play';if(was)halt();pos=p;paintPos(p);clearTimeout(rs);rs=setTimeout(()=>was?play(p):prep(p),120)};
+$('seek').oninput=async e=>{const p=+e.target.value,was=tp?.mode==='play';if(was)halt();pos=p;paintPos(p);netUI();clearTimeout(rs);rs=setTimeout(()=>was?play(p):prep(p),120)};
 
 /* câmera e gravação */
 const err=e=>({NotAllowedError:'Acesso à câmera ou ao microfone negado. Libere nas permissões do navegador para este site.',NotFoundError:'Nenhuma câmera ou microfone encontrado.',NotReadableError:'A câmera ou o microfone está em uso por outro app.',OverconstrainedError:'O dispositivo escolhido não está mais disponível.'}[e?.name]||'Não foi possível abrir a câmera: '+(e?.message||e));
@@ -233,29 +241,37 @@ const audioC=()=>({echoCancellation:C.echo,noiseSuppression:false,autoGainContro
 const gum=async c=>{if(!navigator.mediaDevices?.getUserMedia)throw Error('abra o app por um endereço https.');return navigator.mediaDevices.getUserMedia(c)};
 const lvl=(p,x)=>{if(x)live1(x);$('meter').firstElementChild.style.cssText=`width:${Math.min(100,p*100)}%;background:${p>.97?'var(--rec)':'#10b981'}`};
 const openCam=async slot=>{if(busy)return;busy=true;halt();session('play-and-record');let s;try{await wake();
- const vid={width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30},...(C.cam?{deviceId:{exact:C.cam}}:{facingMode:C.face})};
+ const vid={width:{ideal:C.vres==='1080'?1920:1280},height:{ideal:+C.vres},frameRate:{ideal:+C.vfps},...(C.cam?{deviceId:{exact:C.cam}}:{facingMode:C.face})};
  try{s=await gum({audio:audioC(),video:vid})}catch(e){if(e.name!=='OverconstrainedError'&&e.name!=='NotFoundError')throw e;C.mic=C.cam='';s=await gum({audio:audioC(),video:true})}
  const v=document.createElement('video');v.muted=v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=s;const vt=s.getVideoTracks()[0],cap=await capture(new MediaStream(s.getAudioTracks()),lvl);
- live={slot,s,v,cap,front:(vt.getSettings().facingMode||C.face)==='user'};
+ live={slot,s,v,cap,front:(vt.getSettings().facingMode||C.face)==='user',vt};
  const ds=await navigator.mediaDevices.enumerateDevices(),fill=(id,k,cur)=>{$(id).textContent='';ds.filter(d=>d.kind===k).forEach((d,i)=>$(id).add(new Option(d.label||'Dispositivo '+(i+1),d.deviceId,false,d.deviceId===cur)))};
- fill('mic','audioinput',s.getAudioTracks()[0].getSettings().deviceId);fill('cam','videoinput',vt.getSettings().deviceId);
+ fill('mic','audioinput',s.getAudioTracks()[0].getSettings().deviceId);
+ const vs=ds.filter(d=>d.kind==='videoinput'),kind=d=>/front|frontal|user|facetime/i.test(d.label)?1:/back|rear|traseira|environment/i.test(d.label)?0:null,mine=vs.filter(d=>{const k=kind(d);return k===null||k===(live.front?1:0)});$('cam').textContent='';mine.forEach((d,i)=>$('cam').add(new Option(d.label||'Câmera '+(i+1),d.deviceId,false,d.deviceId===vt.getSettings().deviceId)));$('camw').hidden=mine.length<2;camInfo();
  }catch(e){s?.getTracks().forEach(t=>t.stop());live=null;session('playback');toast(err(e))}
  busy=false;$('rect').textContent=live?'Gravar na janela '+(live.slot+1):'';ui()};
 const closeCam=async()=>{const l=live;live=null;if(l){l.s.getTracks().forEach(t=>t.stop());l.v.srcObject=null;await l.cap.stop()}lvl(0);session('playback');ui()};
 const recam=async()=>{const s=live.slot;await closeCam();await openCam(s)};
 $('cancel').onclick=async()=>{if(rec)rec.abort();else closeCam()};
-$('flipc').onclick=()=>{C.face=live.front?'environment':'user';C.cam='';save();recam()};
+const camInfo=()=>{const t=live.vt,s=t.getSettings(),c=t.getCapabilities?.()||{},z=c.zoom&&c.zoom.max>c.zoom.min;$('zmw').hidden=!z;if(z){$('zm').min=c.zoom.min;$('zm').max=Math.min(c.zoom.max,10);$('zm').step=c.zoom.step||.1;$('zm').value=s.zoom||1;$('zmv').textContent=(+$('zm').value).toFixed(1).replace('.',',')+'×'}
+ $('torch').hidden=!(Array.isArray(c.torch)?c.torch.includes(true):c.torch);$('torch').setAttribute('aria-pressed',false);$('mirw').hidden=!live.front;$('mirf').checked=C.mirf;$('vres').value=C.vres;$('vfps').value=C.vfps;
+ $('cinfo').textContent=`Em uso: ${s.width} × ${s.height}, ${Math.round(s.frameRate||0)} quadros por segundo.`+(Math.round(s.frameRate||0)<C.vfps-1?' Esta câmera não entregou a taxa pedida.':'')+(C.vres==='1080'?' Full HD ocupa o dobro do espaço; com 4 janelas ou mais, prefira HD.':'')};
+const camOn=()=>document.querySelectorAll('#facing button').forEach(b=>b.setAttribute('aria-pressed',!!live&&(b.dataset.f==='user')===live.front));
+$('facing').onclick=e=>{const f=e.target.dataset.f;if(!f||rec||busy||(f==='user')===live.front)return;C.face=f;C.cam='';save();recam()};
+$('vres').onchange=e=>{C.vres=e.target.value;save();recam()};$('vfps').onchange=e=>{C.vfps=+e.target.value;save();recam()};$('mirf').onchange=e=>{C.mirf=e.target.checked;save()};
+$('zm').oninput=e=>{const z=+e.target.value;$('zmv').textContent=z.toFixed(1).replace('.',',')+'×';live?.vt.applyConstraints({advanced:[{zoom:z}]}).catch(()=>{})};
+$('torch').onclick=async e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';try{await live.vt.applyConstraints({advanced:[{torch:on}]});b.setAttribute('aria-pressed',on)}catch{toast('Esta câmera não aceitou ligar a lanterna.')}};
 $('mic').onchange=e=>{C.mic=e.target.value;save();recam()};$('cam').onchange=e=>{C.cam=e.target.value;save();recam()};
 const mime=l=>l.find(m=>self.MediaRecorder?.isTypeSupported(m))||'';
 let rec=null;
-const recUI=on=>{$('go').textContent=on?'Parar':'Gravar';$('cancel').textContent=on?'Descartar':'Fechar câmera';$('flipc').hidden=on;$('recopt').hidden=on};
+const recUI=on=>{$('go').textContent=on?'Parar':'Gravar';$('cancel').textContent=on?'Descartar':'Fechar câmera';$('facing').hidden=on;$('recopt').hidden=on};
 $('go').onclick=async()=>{if(rec)return rec.stop();if(busy||!live)return;busy=true;const slot=live.slot,old=T[slot],L=live;let mr,vs=[],vstart;
- try{await wake();awake(true);await prep(0,old);const type=mime(['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp8','video/webm']);mr=new MediaRecorder(new MediaStream(L.s.getVideoTracks()),{...(type?{mimeType:type}:{}),videoBitsPerSecond:3e6});mr.ondataavailable=e=>e.data.size&&vs.push(e.data);
+ try{await wake();awake(true);await prep(0,old);const type=mime(['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp8','video/webm']);mr=new MediaRecorder(new MediaStream(L.s.getVideoTracks()),{...(type?{mimeType:type}:{}),videoBitsPerSecond:(C.vres==='1080'?6e6:3e6)*(C.vfps>30?1.5:1)});mr.ondataavailable=e=>e.data.size&&vs.push(e.data);
  const st=new Promise((ok,no)=>{mr.onstart=()=>{vstart=ctx.currentTime;ok()};mr.onerror=e=>no(e.error||e);setTimeout(ok,1200)});L.cap.begin();const call=ctx.currentTime;mr.start(1000);await st;vstart??=call}catch(e){busy=false;awake(false);toast('Este navegador não conseguiu gravar vídeo: '+(e.message||e));return}
  const q=60/C.bpm,t0=ctx.currentTime+.25+C.beats*q,l0=lat();for(let i=0;i<C.beats;i++)beep(t0-(C.beats-i)*q,i===0);
  let nb=0;start(0,t0,'rec',old,null);
  const finish=async ok=>{if(!rec)return;rec=null;const len=now();halt();const lp=new Promise(r=>{mr.onstop=r;setTimeout(r,3000)});if(mr.state!=='inactive')mr.stop();await lp;const a=await L.cap.stop();L.cap={stop(){}};$('count').hidden=true;awake(false);recUI(false);busy=false;pos=0;
-  if(ok&&len>.4&&a.pcm.length){const b=ctx.createBuffer(1,a.pcm.length,ctx.sampleRate);b.copyToChannel(a.pcm,0);const base=old?{name:old.name,vol:old.vol,pan:old.pan,rev:old.rev,mir:old.mir,tOn:old.tOn,tAmt:old.tAmt,tSp:old.tSp}:{name:'Parte '+(slot+1)};const t=mk({...base,a0:t0-a.start,v0:t0-vstart,lat:l0},b,new Blob(vs,{type:mr.mimeType||vs[0]?.type}));T[slot]=t;await closeCam();sel=slot;ui();if(t.tOn)tune(t);await saveMedia(t);if(old)toast('Gravação substituída.','Desfazer',async()=>{T[slot]=old;await saveNow();drop(t);ui()}),lastOld=retire(lastOld,old);}
+  if(ok&&len>.4&&a.pcm.length){const b=ctx.createBuffer(1,a.pcm.length,ctx.sampleRate);b.copyToChannel(a.pcm,0);const base=old?{name:old.name,vol:old.vol,pan:old.pan,rev:old.rev,mir:old.mir,tOn:old.tOn,tAmt:old.tAmt,tSp:old.tSp}:{name:'Parte '+(slot+1)};const t=mk({...base,mir:L.front&&C.mirf,a0:t0-a.start,v0:t0-vstart,lat:l0},b,new Blob(vs,{type:mr.mimeType||vs[0]?.type}));T[slot]=t;await closeCam();sel=slot;ui();if(t.tOn)tune(t);await saveMedia(t);if(old)toast('Gravação substituída.','Desfazer',async()=>{T[slot]=old;await saveNow();drop(t);ui()}),lastOld=retire(lastOld,old);}
   else{await closeCam();if(ok)toast('Gravação curta demais, nada foi salvo.')}};
  rec={stop:()=>finish(true),abort:()=>finish(false)};
  tp.tick=n=>{const c=$('count');c.hidden=n>=0;if(n<0)c.textContent=Math.min(C.beats,Math.ceil(-n/q));if(C.click)while(nb*q<n+.2){beep(t0+nb*q,nb%C.beats===0,.35);nb++}if(n>MAXREC){toast('Limite de 6 minutos atingido. A gravação foi salva.');rec?.stop()}};
@@ -275,7 +291,7 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||b
 /* ajustes */
 document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(t){C.tab=t;save();ui()}};
 $('lays').onclick=e=>{const l=e.target.closest('button')?.dataset.l;if(l&&!busy){halt();P.lay=l;save();ui()}};
-$('asp').onchange=e=>{P.asp=e.target.value;save();size()};$('gap').oninput=e=>{P.gap=+e.target.value;$('gapv').textContent=P.gap;save();size()};$('gcol').oninput=e=>{P.gcol=e.target.value;save();size()};
+$('asp').onchange=e=>{P.asp=e.target.value;P.net='livre';save();ui()};$('gap').oninput=e=>{P.gap=+e.target.value;$('gapv').textContent=P.gap;save();size()};$('gcol').oninput=e=>{P.gcol=e.target.value;save();size()};
 $('bpm').onchange=e=>{C.bpm=clamp(+e.target.value||90,40,240);e.target.value=C.bpm;save()};$('beats').onchange=e=>{C.beats=clamp(Math.round(+e.target.value)||4,1,8);e.target.value=C.beats;save()};
 $('click').onchange=e=>{C.click=e.target.checked;save()};$('echo').onchange=e=>{C.echo=e.target.checked;save()};$('res').onchange=e=>{C.res=e.target.value;save()};
 $('lat').oninput=e=>{C.lat=+e.target.value;$('latv').textContent=C.lat+' ms';save()};
@@ -284,15 +300,20 @@ $('cal').onclick=async()=>{if(busy)return;busy=true;halt();$('cal').disabled=tru
  if(good.length>=4){C.lat=Math.round(m);save();$('calr').textContent='Atraso medido: '+C.lat+' ms.'}else $('calr').textContent='Não ouvi os cliques com clareza. Aumente o volume e aproxime o fone do microfone.'}catch(e){$('calr').textContent=err(e)}s?.getTracks().forEach(t=>t.stop());session('playback');busy=false;$('cal').disabled=false;ui()};
 
 /* exportar */
+const NET=[['reels','Instagram Reels','9:16',1200,180,'Até 20 minutos. Acima de 3, o Instagram não recomenda o vídeo a quem não segue você.'],['stories','Instagram Stories','9:16',60,0,'Até 60 segundos por story. Vídeos maiores são divididos.'],['feed','Instagram feed','4:5',1200,180,'Vertical 4:5, ocupa mais espaço no feed que o quadrado. Acima de 3 minutos, o alcance cai.'],['tiktok','TikTok','9:16',600,0,'Envio pelo celular de até 10 minutos. Algumas contas aceitam até 60.'],['shorts','YouTube Shorts','9:16',180,0,'Até 3 minutos. Acima disso, sai como vídeo comum.'],['youtube','YouTube','16:9',0,0,'Vídeo horizontal, sem limite prático para uma música.'],['zap','WhatsApp Status','9:16',90,0,'Até 1 minuto e 30 segundos.'],['livre','Outro','',0,0,'Usa o formato escolhido em Layout.']];
+const cutS=()=>[P.in,Math.min(P.out??end(),end())];
+const netUI=()=>{const N=NET.find(n=>n[0]===P.net)||NET[7];$('nets').innerHTML=NET.map(([k,n,a])=>{const f=a||P.asp,[w,q]=f.split(':');return `<button data-n="${k}" aria-pressed="${k===N[0]}"><s style="aspect-ratio:${w}/${q};${w/q>1?'width:30px;height:auto':''}"></s><span>${n}</span><small>${a||'Formato atual'}</small></button>`}).join('');$('nnote').textContent=N[5];
+ const[a,b]=cutS(),d=b-a,lim=N[3]&&d>N[3]+.05?N[3]:N[4]&&d>N[4]+.05?N[4]:0;$('warn').hidden=!lim;if(lim){const hard=lim===N[3];$('warn').firstElementChild.textContent=`O trecho tem ${fmt(d)}. ${hard?'O limite é':'O recomendado é até'} ${fmt(lim)}. Leve o cursor até o ponto em que quer começar.`;$('fit').textContent='Usar '+fmt(lim)+' a partir de '+fmt(pos>=end()-1?0:pos);$('fit').onclick=()=>{P.in=pos>=end()-1?0:pos;P.out=Math.min(end(),P.in+lim);save();ui()}}};
+$('nets').onclick=e=>{const k=e.target.closest('button')?.dataset.n;if(!k||busy)return;P.net=k;const n=NET.find(x=>x[0]===k);if(n[2])P.asp=n[2];save();ui()};$('xfps').onchange=e=>{C.xfps=+e.target.value;save()};
 $('min').onclick=()=>{P.in=Math.min(pos,(P.out??end())-.5);P.in=Math.max(0,P.in);save();ui()};$('mout').onclick=()=>{P.out=Math.max(pos,P.in+.5);save();ui()};$('mclr').onclick=()=>{P.in=0;P.out=null;save();ui()};
 const draw=(g,W,H)=>{g.fillStyle=P.gcol;g.fillRect(0,0,W,H);rects(W,H).forEach(([x,y,w,h],i)=>{g.save();g.beginPath();g.rect(x,y,w,h);g.clip();const t=T[i],v=t?.v;if(v&&v.readyState>=2&&v.videoWidth){const s=Math.max(w/v.videoWidth,h/v.videoHeight)*t.zoom/100,a=v.videoWidth*s,b=v.videoHeight*s;g.translate(x,y);if(t.mir){g.translate(w,0);g.scale(-1,1)}g.drawImage(v,(w-a)*t.fx/100,(h-b)*t.fy/100,a,b)}else{g.fillStyle=COL[i%9];g.fillRect(x,y,w,h);if(t){g.fillStyle='#e2e8f0';g.font=`700 ${Math.min(w,h)*.09}px sans-serif`;g.textAlign='center';g.fillText(t.name,x+w/2,y+h/2,w*.9)}}g.restore()})};
 let xp=null,outF=null;
 $('exp').onclick=async()=>{if(xp)return xp();if(busy)return;halt();busy=true;ui();let dst,abort=false;const cv=$('cv');try{session('playback');await wake();awake(true);$('cut').textContent='Preparando a afinação…';await Promise.all(act().map(t=>t.pj));const r=ratio(),S=+C.res,W=Math.round((r>=1?S*r:S)/2)*2,H=Math.round((r>=1?S:S/r)/2)*2;cv.width=W;cv.height=H;const g=cv.getContext('2d');const a=P.in,b=Math.min(P.out??end(),end());await prep(a);draw(g,W,H);cv.hidden=false;
- dst=ctx.createMediaStreamDestination();master.connect(dst);const type=mime(['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']);const ms=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dst.stream.getAudioTracks()]),mr=new MediaRecorder(ms,{...(type?{mimeType:type}:{}),videoBitsPerSecond:S>=1080?9e6:5e6,audioBitsPerSecond:192e3}),ch=[];mr.ondataavailable=e=>e.data.size&&ch.push(e.data);const fin=new Promise((ok,no)=>{mr.onstop=ok;mr.onerror=e=>no(e.error||e)});
+ dst=ctx.createMediaStreamDestination();master.connect(dst);const type=mime(['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']);const ms=new MediaStream([...cv.captureStream(+C.xfps).getVideoTracks(),...dst.stream.getAudioTracks()]),mr=new MediaRecorder(ms,{...(type?{mimeType:type}:{}),videoBitsPerSecond:(S>=1080?9e6:5e6)*(C.xfps>30?1.4:1),audioBitsPerSecond:192e3}),ch=[];mr.ondataavailable=e=>e.data.size&&ch.push(e.data);const fin=new Promise((ok,no)=>{mr.onstop=ok;mr.onerror=e=>no(e.error||e)});
  mr.start(1000);start(a,ctx.currentTime+.1,'exp',null,b);$('exp').disabled=false;$('exp').textContent='Cancelar exportação';
  const vis=()=>{if(document.hidden&&xp){toast('Exportação cancelada: a tela saiu do app.');xp()}};document.addEventListener('visibilitychange',vis);
  tp.tick=n=>{draw(g,W,H);$('cut').textContent='Exportando: '+Math.round(clamp((n-a)/(b-a),0,1)*100)+'%'};const stop=()=>{if(mr.state!=='inactive')mr.stop();halt()};tp.done=stop;xp=()=>{abort=true;stop()};
- await fin;document.removeEventListener('visibilitychange',vis);if(!abort){const m=(mr.mimeType||ch[0]?.type||'video/mp4').split(';')[0],x=m.includes('webm')?'webm':'mp4';outF=new File(ch,'banda-de-um.'+x,{type:m});if($('ov').src)URL.revokeObjectURL($('ov').src);$('ov').src=URL.createObjectURL(outF);$('share').hidden=!navigator.canShare?.({files:[outF]});$('out').showModal()}
+ await fin;document.removeEventListener('visibilitychange',vis);if(!abort){const m=(mr.mimeType||ch[0]?.type||'video/mp4').split(';')[0],x=m.includes('webm')?'webm':'mp4';outF=new File(ch,'banda-de-um'+(P.net==='livre'?'':'-'+P.net)+'.'+x,{type:m});if($('ov').src)URL.revokeObjectURL($('ov').src);$('ov').src=URL.createObjectURL(outF);$('share').hidden=!navigator.canShare?.({files:[outF]});$('onote').textContent=`${NET.find(n=>n[0]===P.net)[1]==='Outro'?'':NET.find(n=>n[0]===P.net)[1]+', '}${W} × ${H}, ${fmt(b-a)}, ${Math.max(1,Math.round(outF.size/1e6))} MB. No iPhone, toque em Compartilhar e escolha o app. Se ele não aparecer, use Salvar Vídeo e publique pela galeria.`;$('out').showModal()}
  }catch(e){halt();toast('A exportação falhou: '+(e.message||e)+'. Tente em 720p.')}
  if(dst)master.disconnect(dst);cv.hidden=true;xp=null;busy=false;awake(false);$('exp').textContent='Exportar vídeo';pos=0;ui();prep(0)};
 $('share').onclick=()=>navigator.share({files:[outF]}).catch(()=>{});$('down').onclick=()=>{const a=document.createElement('a');a.href=$('ov').src;a.download=outF.name;a.click()};$('oclose').onclick=()=>{$('ov').pause();$('out').close()};
