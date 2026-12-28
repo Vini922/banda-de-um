@@ -63,6 +63,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 #pst{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:0 8px;margin-top:3px}#pst b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 #plist div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}#plist strong{display:block;overflow-wrap:anywhere}#plist small{color:var(--soft);font-size:13px}#ask .file{cursor:pointer}
 dialog video{width:100%;max-height:50vh;background:#000;border-radius:10px}
+@media(orientation:landscape) and (max-height:500px) and (max-width:899px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 20px}header{grid-column:1/-1}#left{position:sticky;top:10px;align-self:start}}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:20px 32px}header{grid-column:1/-1}#left{position:sticky;top:16px;align-self:start}}
 #left{display:grid;gap:12px;align-content:start}#right{display:grid;gap:16px;align-content:start}
 </style></head><body><main>
@@ -70,10 +71,10 @@ dialog video{width:100%;max-height:50vh;background:#000;border-radius:10px}
 <section id="left"><div id="stage"><div id="cells"></div><canvas id="cv" hidden></canvas><div id="count" hidden></div></div>
 <div id="trans"><button id="play" class="main">Tocar</button><input type="range" id="seek" min="0" max="1" step="0.01" value="0" aria-label="Posição"><span id="clock">0:00 / 0:00</span></div></section>
 <section id="right">
-<div id="recp" class="pane" hidden><h2 id="rect">Gravar</h2><div id="meter"><i></i></div>
+<div id="recp" class="pane" hidden><h2 id="rect">Gravar</h2><div class="row"><button id="go" class="red">Gravar</button><button id="torch" aria-pressed="false" hidden>Lanterna</button><button id="cancel">Fechar câmera</button></div><div id="meter"><i></i></div>
 <div id="tuner"><span id="tnote">–</span><div id="tbar"><i></i></div><span id="tmsg">Afinador: toque uma corda ou cante uma nota</span></div>
 <div class="seg" id="facing"><button data-f="user">Frontal</button><button data-f="environment">Traseira</button></div>
-<div class="row"><button id="go" class="red">Gravar</button><button id="torch" aria-pressed="false" hidden>Lanterna</button><button id="cancel">Fechar câmera</button></div>
+
 <label id="zmw" hidden><span>Zoom da câmera <b id="zmv"></b></span><input type="range" id="zm"></label>
 <div id="recopt" class="pane"><div class="two"><label id="camw">Lente<select id="cam"></select></label><label>Microfone<select id="mic"></select></label><label>Qualidade<select id="vres"><option value="720">HD 720p</option><option value="1080">Full HD 1080p</option></select></label><label>Quadros por segundo<select id="vfps"><option value="24">24 (cinema)</option><option value="30">30 (padrão)</option><option value="60">60 (mais fluido)</option></select></label></div>
 <p id="cinfo" role="status"></p>
@@ -82,7 +83,7 @@ dialog video{width:100%;max-height:50vh;background:#000;border-radius:10px}
 <p>Use fone com fio. Sem fone, o som das outras janelas vaza para esta gravação.</p></div></div>
 <div id="trp" class="pane" hidden><div class="row"><h2 style="flex:1">Janela <span id="tn"></span></h2><button id="tclose">Fechar</button></div>
 <label>Nome<input type="text" id="tname" maxlength="40"></label><fieldset><legend>Afinação</legend><label class="ck"><input type="checkbox" id="ton">Corrigir afinação</label>
-<div id="topt" class="pane"><div class="two"><label>Tom<select id="tkey"></select></label><label>Escala<select id="tsc"><option value="cro">Cromática (nota mais próxima)</option><option value="mai">Maior</option><option value="men">Menor</option><option value="pma">Pentatônica maior</option><option value="pme">Pentatônica menor</option></select></label></div>
+<div id="topt" class="pane"><div class="two"><label>Tom<select id="tkey"></select></label><label>Escala<select id="tsc"><option value="cro">Cromática</option><option value="mai">Maior</option><option value="men">Menor</option><option value="pma">Pentatônica maior</option><option value="pme">Pentatônica menor</option></select></label></div>
 <label><span>Intensidade <b id="tamtv"></b></span><input type="range" id="tamt" min="0" max="100"></label>
 <label>Estilo<select id="tsp"><option value="nat">Natural (mantém o vibrato)</option><option value="med">Firme</option><option value="rob">Robótico (efeito)</option></select></label></div>
 <p id="tst" role="status"></p></fieldset><div id="tsl" class="pane"></div>
@@ -228,7 +229,7 @@ let tt;const toast=(m,b,f)=>{const o=$('toast');o.hidden=false;o.children[0].tex
 const ratio=()=>{const[a,b]=P.asp.split(':');return a/b};
 const rects=(W,H)=>{const g=P.gap/1000*Math.min(W,H);return LAY[P.lay].map(([x,y,w,h])=>[x*W+(x>0?g/2:0),y*H+(y>0?g/2:0),w*W-(x>0?g/2:0)-(x+w<.999?g/2:0),h*H-(y>0?g/2:0)-(y+h<.999?g/2:0)])};
 const frame=t=>{if(!t.v)return;t.v.style.objectPosition=t.v.style.transformOrigin=t.fx+'% '+t.fy+'%';t.v.style.transform='scale('+t.zoom/100+')';if(t.v.parentNode)t.v.parentNode.style.transform=t.mir?'scaleX(-1)':''};
-const size=()=>{const r=ratio(),w=$('left').clientWidth,mh=Math.max(260,innerHeight*(innerWidth<900?.52:.74)),W=Math.min(w,mh*r),H=W/r;$('stage').style.cssText=`width:${W}px;height:${H}px;background:${P.gcol}`;rects(W,H).forEach((q,i)=>{const c=$('cells').children[i];if(c)c.style.cssText+=`;left:${q[0]}px;top:${q[1]}px;width:${q[2]}px;height:${q[3]}px`})};
+const size=()=>{const r=ratio(),w=$('left').clientWidth,mh=innerHeight<=500&&innerWidth>innerHeight?Math.max(200,innerHeight-(live?90:150)):Math.max(260,innerHeight*(innerWidth<900?.52:.74)),W=Math.min(w,mh*r),H=W/r;$('stage').style.cssText=`width:${W}px;height:${H}px;background:${P.gcol}`;rects(W,H).forEach((q,i)=>{const c=$('cells').children[i];if(c)c.style.cssText+=`;left:${q[0]}px;top:${q[1]}px;width:${q[2]}px;height:${q[3]}px`})};
 const cells=()=>{const box=$('cells');box.textContent='';LAY[P.lay].forEach((_,i)=>{const c=document.createElement('div'),t=T[i],isL=live?.slot===i;c.className='cell'+(sel===i||isL?' sel':'');c.style.background=COL[i%9];
  const b=document.createElement('button');b.className='tap';b.setAttribute('aria-label',t?'Abrir '+t.name:'Gravar na janela '+(i+1));
  if(isL||t?.v){const f=document.createElement('div');f.className='flip';f.append(isL?live.v:t.v);c.append(f);if(isL){f.style.transform=live.front?'scaleX(-1)':'';live.v.play().catch(()=>{})}else frame(t)}
@@ -240,7 +241,7 @@ $('tsl').innerHTML=SL.map(([k,n,a,b])=>`<label><span>${n} <b id="v-${k}"></b></s
 let rs;SL.forEach(([k,,,,u])=>{$('s-'+k).oninput=e=>{const t=T[sel];if(!t)return;t[k]=+e.target.value;$('v-'+k).textContent=t[k]+u;save();frame(t);if(ctx)levels();if(k==='nudge'||k==='vt'){clearTimeout(rs);rs=setTimeout(async()=>{if(tp?.mode==='play'){const p=now();halt();await play(p)}else if(!tp)prep(pos)},250)}};});
 const track=()=>{const t=T[sel];$('trp').hidden=!t||!!live;if(!t)return;tstat();$('tn').textContent=sel+1;$('tname').value=t.name;$('tmir').checked=t.mir;SL.forEach(([k,,,,u])=>{$('s-'+k).value=t[k];$('v-'+k).textContent=t[k]+u});$('tswap').innerHTML='<option value="">Escolher janela</option>'+LAY[P.lay].map((_,i)=>i===sel?'':`<option value="${i}">Janela ${i+1}</option>`).join('')};
 const mixer=()=>{const m=$('mix');m.textContent='';for(const k of Object.keys(T).map(Number).filter(k=>k<cellsN())){const t=T[k],d=document.createElement('div');d.className='track';d.innerHTML='<button class="nm"></button><button class="sq" title="Mudo">M</button><button class="sq" title="Solo">S</button><input type="range" min="0" max="150">';const[n,a,s,r]=d.children;n.textContent=t.name;n.onclick=()=>{sel=k;ui()};a.setAttribute('aria-pressed',t.mute);s.setAttribute('aria-pressed',t.solo);a.setAttribute('aria-label','Mudo: '+t.name);s.setAttribute('aria-label','Solo: '+t.name);r.setAttribute('aria-label','Volume: '+t.name);const up=()=>{if(ctx)levels();save();ui()};a.onclick=()=>{t.mute=!t.mute;up()};s.onclick=()=>{t.solo=!t.solo;up()};r.value=t.vol;r.oninput=()=>{t.vol=+r.value;if(ctx)levels();save()};m.append(d)}$('mixe').hidden=act().length>0};
-const ui=()=>{camOn();cells();mixer();track();const has=act().length>0;$('recp').hidden=!live;$('tabs').hidden=!!live||sel!==null;$('play').textContent=tp?.mode==='play'?'Pausar':'Tocar';$('play').disabled=!has||!!live||busy;$('seek').disabled=!!live||busy||!has;$('novo').disabled=!!live||busy;$('home').setAttribute('aria-disabled',!!live||busy);$('exp').disabled=!has||busy;
+const ui=()=>{camOn();$('trans').hidden=!!live;cells();mixer();track();const has=act().length>0;$('recp').hidden=!live;$('tabs').hidden=!!live||sel!==null;$('play').textContent=tp?.mode==='play'?'Pausar':'Tocar';$('play').disabled=!has||!!live||busy;$('seek').disabled=!!live||busy||!has;$('novo').disabled=!!live||busy;$('home').setAttribute('aria-disabled',!!live||busy);$('exp').disabled=!has||busy;
  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.t===C.tab;b.setAttribute('role','tab');b.setAttribute('aria-selected',on);$('p-'+b.dataset.t).hidden=!on});
  $('asp').value=P.asp;$('gap').value=P.gap;$('gapv').textContent=P.gap;$('gcol').value=P.gcol;$('bpm').value=C.bpm;$('beats').value=C.beats;$('click').checked=C.click;$('echo').checked=C.echo;$('res').value=C.res;$('lat').value=lat();$('latv').textContent=lat()+' ms'+(C.lat==null?' (estimado)':'');
  $('lays').innerHTML=Object.entries(LAY).map(([k,r])=>`<button data-l="${k}" aria-label="${r.length} janelas" aria-pressed="${k===P.lay}"><span>${r.map(q=>`<s style="left:${q[0]*100}%;top:${q[1]*100}%;width:${q[2]*100}%;height:${q[3]*100}%"></s>`).join('')}</span></button>`).join('');
@@ -291,7 +292,7 @@ $('go').onclick=async()=>{if(rec)return rec.stop();if(busy||!live)return;busy=tr
   if(ok&&len>.4&&a.pcm.length){const b=ctx.createBuffer(1,a.pcm.length,ctx.sampleRate);b.copyToChannel(a.pcm,0);const base=old?{name:old.name,vol:old.vol,pan:old.pan,rev:old.rev,mir:old.mir,tOn:old.tOn,tAmt:old.tAmt,tSp:old.tSp}:{name:'Parte '+(slot+1)};const t=mk({...base,mir:L.front&&C.mirf,a0:t0-a.start,v0:t0-vstart,lat:l0},b,new Blob(vs,{type:mr.mimeType||vs[0]?.type}));T[slot]=t;await closeCam();sel=slot;ui();if(t.tOn)tune(t);await saveMedia(t);if(old)toast('Gravação substituída.','Desfazer',async()=>{T[slot]=old;await saveNow();drop(t);ui()}),lastOld=retire(lastOld,old);}
   else{await closeCam();if(ok)toast('Gravação curta demais, nada foi salvo.')}};
  rec={stop:()=>finish(true),abort:()=>finish(false)};
- tp.tick=n=>{const c=$('count');c.hidden=n>=0;if(n<0)c.textContent=Math.min(C.beats,Math.ceil(-n/q));if(C.click)while(nb*q<n+.2){beep(t0+nb*q,nb%C.beats===0,.35);nb++}if(n>MAXREC){toast('Limite de 6 minutos atingido. A gravação foi salva.');rec?.stop()}};
+ tp.tick=n=>{const c=$('count');c.hidden=n>=0;if(n>=0)$('rect').textContent='Gravando '+fmt(n);if(n<0)c.textContent=Math.min(C.beats,Math.ceil(-n/q));if(C.click)while(nb*q<n+.2){beep(t0+nb*q,nb%C.beats===0,.35);nb++}if(n>MAXREC){toast('Limite de 6 minutos atingido. A gravação foi salva.');rec?.stop()}};
  recUI(true)};
 let lastOld=null;
 const drop=t=>{if(!t)return;idb('delete',t.id).catch(()=>{});if(t.url&&!Object.values(T).includes(t))URL.revokeObjectURL(t.url)};
