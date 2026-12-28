@@ -2,10 +2,10 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Banda de Um"><meta name="theme-color" content="#3a0d16">
+<meta name="apple-mobile-web-app-title" content="Banda de Um"><meta name="theme-color" content="#0F172A">
 <title>Banda de Um</title>
 <style>
-:root{color-scheme:dark;--bg:#3a0d16;--deep:#28070e;--ink:#fff0e4;--soft:#e6bdb4;--line:#74323c;--rec:#ff4a36;--sun:#ffc145}
+:root{color-scheme:dark;--bg:#020617;--deep:#0f172a;--ink:#e2e8f0;--soft:#94a3b8;--line:#334155;--rec:#ef4444;--sun:#fbbf24}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
@@ -15,18 +15,18 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 h1{font-size:24px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
 button,select,.file{font:600 16px/1.2 inherit;font-family:inherit;min-height:44px;padding:9px 15px;border-radius:12px;border:1px solid var(--line);background:var(--deep);color:var(--ink);cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
-button.main{background:var(--sun);color:#3a0d16;border-color:var(--sun)}
-button.red{background:var(--rec);border-color:var(--rec);color:#28070e}
+button.main{background:var(--sun);color:#020617;border-color:var(--sun)}
+button.red{background:var(--rec);border-color:var(--rec);color:#020617}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .file{display:inline-flex;align-items:center}.file input{position:absolute;opacity:0;width:1px;height:1px}.file:focus-within{outline:3px solid var(--sun)}
 #stage{position:relative;margin:auto;background:#000;overflow:hidden;border-radius:10px;max-width:100%}
-.cell{position:absolute;overflow:hidden;color:#28070e}
+.cell{position:absolute;overflow:hidden;color:var(--ink)}
 .cell .flip,.cell video{position:absolute;inset:0;width:100%;height:100%}.cell video{object-fit:cover}
 .cell .tap{position:absolute;inset:0;width:100%;height:100%;background:none;border:0;border-radius:0;color:inherit;padding:8px;display:grid;place-content:center;justify-items:center;gap:6px}
-.cell .tap i{width:44px;height:44px;border-radius:50%;background:#28070e;display:grid;place-items:center}
+.cell .tap i{width:44px;height:44px;border-radius:50%;background:#020617;border:1px solid var(--line);display:grid;place-items:center}
 .cell .tap i::after{content:"";width:18px;height:18px;border-radius:50%;background:var(--rec)}
 .cell.sel::after{content:"";position:absolute;inset:0;border:4px solid var(--sun);pointer-events:none}
-.cell .tag{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);background:#28070ed9;color:var(--ink);padding:2px 8px;border-radius:7px;font-size:13px;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell .tag{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);background:#020617d9;color:var(--ink);padding:2px 8px;border-radius:7px;font-size:13px;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #count{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:800;color:#fff;text-shadow:0 2px 18px #000;pointer-events:none}
 #cv{position:absolute;inset:0;width:100%;height:100%}
 #trans{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
@@ -36,7 +36,7 @@ input[type=number],input[type=text]{font:16px inherit;font-family:inherit;min-he
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--sun);flex:none}
 select{width:100%}
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--deep);padding:4px;border-radius:14px}
-nav button{border:0;padding:8px 2px;font-size:15px}nav button[aria-selected=true]{background:var(--ink);color:#3a0d16}
+nav button{border:0;padding:8px 2px;font-size:15px}nav button[aria-selected=true]{background:var(--ink);color:#020617}
 .pane{display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 label{display:grid;gap:4px;font-size:15px}label.ck{display:flex;align-items:center;gap:10px;min-height:44px}
@@ -44,12 +44,12 @@ label b{float:right;font-weight:600;color:var(--sun);font-variant-numeric:tabula
 p{margin:0;color:var(--soft);font-size:15px;max-width:65ch}h2{font-size:19px;margin:0}
 .track{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
 .track input{grid-column:1/-1}.track .nm{border:0;background:none;text-align:left;padding:4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sq{width:44px;padding:0}.sq[aria-pressed=true]{background:var(--sun);color:#3a0d16}
+.sq{width:44px;padding:0}.sq[aria-pressed=true]{background:var(--sun);color:#020617}
 #lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}#lays button{height:62px;padding:8px;position:relative}
 #lays span{position:absolute;inset:9px;display:block}#lays s{position:absolute;background:var(--soft);border:1.5px solid var(--deep);border-radius:3px}
 #lays [aria-pressed=true]{border:2px solid var(--sun)}#lays [aria-pressed=true] s{background:var(--sun)}
-#meter{height:12px;border-radius:6px;background:var(--deep);overflow:hidden}#meter i{display:block;height:100%;width:0;background:#7fd1a8}
-#toast{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));margin:auto;max-width:520px;background:var(--ink);color:#28070e;border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:9}
+#meter{height:12px;border-radius:6px;background:var(--deep);overflow:hidden}#meter i{display:block;height:100%;width:0;background:#10b981}
+#toast{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));margin:auto;max-width:520px;background:var(--ink);color:#020617;border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:9}
 dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:min(460px,calc(100vw - 32px))}dialog::backdrop{background:#000a}
 dialog video{width:100%;max-height:50vh;background:#000;border-radius:10px}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:20px 32px}header{grid-column:1/-1}#left{position:sticky;top:16px;align-self:start}}
@@ -70,7 +70,7 @@ dialog video{width:100%;max-height:50vh;background:#000;border-radius:10px}
 <label>Trocar de lugar com<select id="tswap"></select></label>
 <div class="row"><button id="tre" class="red">Regravar</button><button id="tdel">Apagar</button></div></div>
 <div id="tabs" class="pane"><nav role="tablist"><button data-t="mix">Mixer</button><button data-t="lay">Layout</button><button data-t="rit">Ritmo</button><button data-t="exp">Exportar</button></nav>
-<div id="p-mix" class="pane"><div id="mix" class="pane"></div><p id="mixe">Toque em uma janela colorida para gravar a primeira parte, por exemplo o violão. Depois toque em outra e cante ouvindo a primeira.</p>
+<div id="p-mix" class="pane"><div id="mix" class="pane"></div><p id="mixe">Toque em uma janela vazia para gravar a primeira parte, por exemplo o violão. Depois toque em outra e cante ouvindo a primeira.</p>
 <div><label class="file">Importar vídeo ou áudio<input type="file" id="imp" accept="video/*,audio/*"></label></div></div>
 <div id="p-lay" class="pane"><label>Formato<select id="asp"><option value="1:1">Quadrado 1:1</option><option value="9:16">Vertical 9:16 (Reels, Stories)</option><option value="4:5">Vertical 4:5 (feed)</option><option value="16:9">Horizontal 16:9 (YouTube)</option></select></label><div id="lays"></div><p id="hid"></p>
 <div class="two"><label><span>Espaço entre janelas <b id="gapv"></b></span><input type="range" id="gap" min="0" max="30"></label><label>Cor do espaço<input type="color" id="gcol" style="width:100%;height:44px;background:none;border:0"></label></div></div>
@@ -90,7 +90,7 @@ dialog video{width:100%;max-height:50vh;background:#000;border-radius:10px}
 <script>
 {
 const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-const COL=['#f0583f','#ffc145','#3f9c98','#f29bb7','#b9d48b','#f7e3c4','#d9774a','#7fb7d6','#c98bd0'];
+const COL=['#1e293b','#0f172a','#172033','#0f172a','#1e293b','#172033','#172033','#0f172a','#1e293b'];
 const grid=(c,r)=>Array.from({length:c*r},(_,i)=>[i%c/c,(i/c|0)/r,1/c,1/r]);
 const LAY={um:grid(1,1),lado:grid(2,1),pilha:grid(1,2),tres:grid(1,3),tresL:grid(3,1),foco:[[0,0,1,.6],[0,.6,.5,.4],[.5,.6,.5,.4]],focoL:[[0,0,.6,1],[.6,0,.4,.5],[.6,.5,.4,.5]],quatro:grid(2,2),cinco:[[0,0,1,.5],[0,.5,.25,.5],[.25,.5,.25,.5],[.5,.5,.25,.5],[.75,.5,.25,.5]],seis:grid(2,3),seisL:grid(3,2),nove:grid(3,3)};
 const MAXREC=360;
@@ -177,7 +177,7 @@ $('seek').oninput=async e=>{const p=+e.target.value,was=tp?.mode==='play';if(was
 const err=e=>({NotAllowedError:'Acesso à câmera ou ao microfone negado. Libere nas permissões do navegador para este site.',NotFoundError:'Nenhuma câmera ou microfone encontrado.',NotReadableError:'A câmera ou o microfone está em uso por outro app.',OverconstrainedError:'O dispositivo escolhido não está mais disponível.'}[e?.name]||'Não foi possível abrir a câmera: '+(e?.message||e));
 const audioC=()=>({echoCancellation:C.echo,noiseSuppression:false,autoGainControl:false,...(C.mic?{deviceId:{exact:C.mic}}:{})});
 const gum=async c=>{if(!navigator.mediaDevices?.getUserMedia)throw Error('abra o app por um endereço https.');return navigator.mediaDevices.getUserMedia(c)};
-const lvl=p=>$('meter').firstElementChild.style.cssText=`width:${Math.min(100,p*100)}%;background:${p>.97?'var(--rec)':'#7fd1a8'}`;
+const lvl=p=>$('meter').firstElementChild.style.cssText=`width:${Math.min(100,p*100)}%;background:${p>.97?'var(--rec)':'#10b981'}`;
 const openCam=async slot=>{if(busy)return;busy=true;halt();session('play-and-record');let s;try{await wake();
  const vid={width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30},...(C.cam?{deviceId:{exact:C.cam}}:{facingMode:C.face})};
  try{s=await gum({audio:audioC(),video:vid})}catch(e){if(e.name!=='OverconstrainedError'&&e.name!=='NotFoundError')throw e;C.mic=C.cam='';s=await gum({audio:audioC(),video:true})}
@@ -231,7 +231,7 @@ $('cal').onclick=async()=>{if(busy)return;busy=true;halt();$('cal').disabled=tru
 
 /* exportar */
 $('min').onclick=()=>{P.in=Math.min(pos,(P.out??end())-.5);P.in=Math.max(0,P.in);save();ui()};$('mout').onclick=()=>{P.out=Math.max(pos,P.in+.5);save();ui()};$('mclr').onclick=()=>{P.in=0;P.out=null;save();ui()};
-const draw=(g,W,H)=>{g.fillStyle=P.gcol;g.fillRect(0,0,W,H);rects(W,H).forEach(([x,y,w,h],i)=>{g.save();g.beginPath();g.rect(x,y,w,h);g.clip();const t=T[i],v=t?.v;if(v&&v.readyState>=2&&v.videoWidth){const s=Math.max(w/v.videoWidth,h/v.videoHeight)*t.zoom/100,a=v.videoWidth*s,b=v.videoHeight*s;g.translate(x,y);if(t.mir){g.translate(w,0);g.scale(-1,1)}g.drawImage(v,(w-a)*t.fx/100,(h-b)*t.fy/100,a,b)}else{g.fillStyle=COL[i%9];g.fillRect(x,y,w,h);if(t){g.fillStyle='#28070e';g.font=`700 ${Math.min(w,h)*.09}px sans-serif`;g.textAlign='center';g.fillText(t.name,x+w/2,y+h/2,w*.9)}}g.restore()})};
+const draw=(g,W,H)=>{g.fillStyle=P.gcol;g.fillRect(0,0,W,H);rects(W,H).forEach(([x,y,w,h],i)=>{g.save();g.beginPath();g.rect(x,y,w,h);g.clip();const t=T[i],v=t?.v;if(v&&v.readyState>=2&&v.videoWidth){const s=Math.max(w/v.videoWidth,h/v.videoHeight)*t.zoom/100,a=v.videoWidth*s,b=v.videoHeight*s;g.translate(x,y);if(t.mir){g.translate(w,0);g.scale(-1,1)}g.drawImage(v,(w-a)*t.fx/100,(h-b)*t.fy/100,a,b)}else{g.fillStyle=COL[i%9];g.fillRect(x,y,w,h);if(t){g.fillStyle='#e2e8f0';g.font=`700 ${Math.min(w,h)*.09}px sans-serif`;g.textAlign='center';g.fillText(t.name,x+w/2,y+h/2,w*.9)}}g.restore()})};
 let xp=null,outF=null;
 $('exp').onclick=async()=>{if(xp)return xp();if(busy)return;halt();busy=true;ui();let dst,abort=false;const cv=$('cv');try{session('playback');await wake();awake(true);const r=ratio(),S=+C.res,W=Math.round((r>=1?S*r:S)/2)*2,H=Math.round((r>=1?S:S/r)/2)*2;cv.width=W;cv.height=H;const g=cv.getContext('2d');const a=P.in,b=Math.min(P.out??end(),end());await prep(a);draw(g,W,H);cv.hidden=false;
  dst=ctx.createMediaStreamDestination();master.connect(dst);const type=mime(['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']);const ms=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dst.stream.getAudioTracks()]),mr=new MediaRecorder(ms,{...(type?{mimeType:type}:{}),videoBitsPerSecond:S>=1080?9e6:5e6,audioBitsPerSecond:192e3}),ch=[];mr.ondataavailable=e=>e.data.size&&ch.push(e.data);const fin=new Promise((ok,no)=>{mr.onstop=ok;mr.onerror=e=>no(e.error||e)});
