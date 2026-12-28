@@ -16,6 +16,14 @@ App web para gravar vídeos de música em várias janelas simultâneas: grave o 
 - **Afinador ao vivo:** aparece na tela de gravação, com nota e desvio em cents.
 - **Correção:** toque em uma janela gravada e ligue **Corrigir afinação**. Escolha tom, escala, intensidade e estilo. Serve para voz ou instrumento que toca uma nota por vez, não para acordes. O áudio original fica guardado.
 
+## Som de cada janela
+
+Nivelamento automático, graves, médios, agudos, compressor, corte de ruído nas pausas, reverb e eco, com ajustes prontos por instrumento. **Exportar só o áudio** gera um WAV estéreo.
+
+## Salvamento durante a gravação
+
+A cada 2 segundos o app guarda o que já foi gravado. Se a página cair, ele oferece recuperar ao reabrir.
+
 ## Câmera
 
 Frontal ou traseira, escolha de lente, 720p ou 1080p e 24, 30 ou 60 quadros por segundo. Zoom e lanterna aparecem quando o navegador os oferece.
