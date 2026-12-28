@@ -1,3 +1,5 @@
+<img src="logo.svg" alt="" width="96">
+
 # Banda de Um
 
 App web para gravar vídeos de música em várias janelas simultâneas: grave o violão em uma, cante em outra ouvindo a primeira e exporte tudo em um só vídeo.
@@ -30,6 +32,15 @@ Use fone com fio. As gravações ficam só no aparelho, no armazenamento do nave
 
 Cada música é um projeto. Em **Projetos** dá para abrir, renomear, apagar e continuar outro dia. **Preparar cópia** gera um arquivo `.banda` com todas as partes, para guardar fora do aparelho e reabrir em **Abrir cópia**.
 
+## Google Drive
+
+Pronto no código e desligado até ter um ID de cliente OAuth. Crie no Google Cloud um cliente do tipo Aplicativo da Web com a origem `https://vini922.github.io`, ative a Google Drive API e cole o ID em `DRIVE_CLIENT_ID`, no `drive.js`. O ID é público; a chave secreta nunca deve entrar aqui.
+
 ## Código
 
-Tudo está em `index.html`, sem dependências nem etapa de build.
+- `index.html`: página inicial, com as músicas salvas
+- `app.html`: estúdio
+- `drive.js`: Google Drive
+- `logo.svg` e os PNG: marca e ícones
+
+Sem dependências nem etapa de build.
