@@ -56,11 +56,13 @@ p{margin:0;color:var(--soft);font-size:15px;max-width:65ch}h2{font-size:19px;mar
 fieldset{border:1px solid var(--line);border-radius:16px;margin:0;padding:6px 14px 14px;display:grid;gap:12px}legend{font-weight:700;padding:0 6px}
 #toast{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));margin:auto;max-width:520px;background:var(--ink);color:#020617;border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:9}
 dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:min(460px,calc(100vw - 32px))}dialog::backdrop{background:#000a}
+#pst{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:0 8px;margin-top:3px}#pst b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+#plist div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}#plist strong{display:block;overflow-wrap:anywhere}#plist small{color:var(--soft);font-size:13px}#ask .file{cursor:pointer}
 dialog video{width:100%;max-height:50vh;background:#000;border-radius:10px}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:20px 32px}header{grid-column:1/-1}#left{position:sticky;top:16px;align-self:start}}
 #left{display:grid;gap:12px;align-content:start}#right{display:grid;gap:16px;align-content:start}
 </style></head><body><main>
-<header><h1>Banda de Um</h1><button id="novo">Novo projeto</button></header>
+<header><div><h1>Banda de Um</h1><div id="pst"><b id="pname"></b><span id="saved" role="status"></span></div></div><button id="novo">Projetos</button></header>
 <section id="left"><div id="stage"><div id="cells"></div><canvas id="cv" hidden></canvas><div id="count" hidden></div></div>
 <div id="trans"><button id="play" class="main">Tocar</button><input type="range" id="seek" min="0" max="1" step="0.01" value="0" aria-label="Posição"><span id="clock">0:00 / 0:00</span></div></section>
 <section id="right">
@@ -100,7 +102,10 @@ dialog video{width:100%;max-height:50vh;background:#000;border-radius:10px}
 <button id="exp" class="main">Exportar vídeo</button></div></div>
 </section></main>
 <div id="toast" role="status" hidden><span></span><button hidden></button></div>
-<dialog id="ask"><div class="pane"><h2>Começar um novo projeto?</h2><p>As gravações atuais serão apagadas deste aparelho. Exporte o vídeo antes, se ainda não exportou.</p><div class="row"><button id="yes" class="red">Apagar e começar</button><button id="no">Cancelar</button></div></div></dialog>
+<dialog id="ask"><div class="pane"><div class="row"><h2 style="flex:1">Projetos</h2><button id="no">Fechar</button></div>
+<label>Nome do projeto aberto<input type="text" id="pren" maxlength="60"></label><div id="plist"></div><button id="yes" class="main">Novo projeto</button>
+<h2>Cópia de segurança</h2><p>Os projetos ficam só neste aparelho. O iPhone pode apagá-los se faltar espaço ou se você limpar os dados do Safari. Guarde uma cópia no iCloud Drive se for continuar outro dia.</p>
+<div class="row"><button id="bk">Preparar cópia</button><label class="file">Abrir cópia<input type="file" id="bkin"></label></div><p id="bks" role="status"></p></div></dialog>
 <dialog id="out"><div class="pane"><h2>Vídeo pronto</h2><video id="ov" controls playsinline></video><p id="onote"></p><div class="row"><button id="share" class="main">Compartilhar ou salvar</button><button id="down">Baixar arquivo</button><button id="oclose">Fechar</button></div></div></dialog>
 <script>
 {
@@ -111,16 +116,19 @@ const LAY={um:grid(1,1),lado:grid(2,1),pilha:grid(1,2),tres:grid(1,3),tresL:grid
 const MAXREC=360;
 const newP=()=>({key:0,sc:'cro',net:'livre',lay:'lado',asp:'1:1',gap:6,gcol:'#000000',in:0,out:null});
 let P=newP(),C={bpm:90,beats:4,click:false,lat:null,echo:false,mic:'',cam:'',face:'user',vres:'720',vfps:30,mirf:false,xfps:30,res:'1080',tab:'mix'};
-let T={},ctx,master,mix,conv,sel=null,live=null,tp=null,pos=0,busy=false,wl=null;
+let xp=null,T={},ctx,master,mix,conv,sel=null,live=null,tp=null,pos=0,busy=false,wl=null;
 
 /* armazenamento local */
 let dbp;const db=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open('banda-de-um',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const idb=async(m,...a)=>{const d=await db();return new Promise((ok,no)=>{const x=d.transaction('kv',m==='get'?'readonly':'readwrite'),q=x.objectStore('kv')[m](...a);x.oncomplete=()=>ok(q.result);x.onerror=x.onabort=()=>no(x.error)})};
 const META=['name','vol','pan','rev','mute','solo','nudge','vt','mir','zoom','fx','fy','a0','v0','lat','tOn','tAmt','tSp'];
-let st;const save=()=>{clearTimeout(st);st=setTimeout(saveNow,300)};
-const saveNow=()=>{clearTimeout(st);const m={};for(const k in T){m[k]={id:T[k].id};META.forEach(f=>m[k][f]=T[k][f])}return idb('put',{P,C,m},'proj').catch(()=>{})};
+let st,PID=null,LIST=[];const say=(t,bad)=>{$('saved').textContent=t;$('saved').style.color=bad?'var(--rec)':''};
+const save=()=>{clearTimeout(st);say('Salvando…');st=setTimeout(saveNow,300)};
+const hm=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const saveNow=async()=>{clearTimeout(st);if(!PID)return;const id=PID,m={},q=LIST.find(x=>x.id===id);for(const k in T){m[k]={id:T[k].id};META.forEach(f=>m[k][f]=T[k][f])}Object.assign(q,{at:Date.now(),n:Object.keys(T).length,dur:end()});const p={...P},c={...C},l=LIST.map(x=>({...x}));
+ try{await idb('put',{P:p,m},'p:'+id);await idb('put',l,'list');await idb('put',c,'cfg');await idb('put',PID,'cur');if(id===PID)say('Salvo às '+hm());return true}catch(e){say('Não foi salvo',1);return false}};
 const saveMedia=async t=>{const f=t.raw.getChannelData(0),i=new Int16Array(f.length);for(let n=0;n<f.length;n++)i[n]=clamp(f[n],-1,1)*32767;
- try{await idb('put',{pcm:i.buffer,rate:t.raw.sampleRate,vid:t.blob?await t.blob.arrayBuffer():null,type:t.blob?.type},t.id);await saveNow();navigator.storage?.persist?.()}catch(e){toast('Sem espaço para guardar esta gravação. Exporte antes de fechar a página.')}};
+ try{await idb('put',{pcm:i.buffer,rate:t.raw.sampleRate,vid:t.blob?await t.blob.arrayBuffer():null,type:t.blob?.type},t.id);if(!await saveNow())throw 0;navigator.storage?.persist?.()}catch(e){say('Não foi salvo',1);toast('Sem espaço para guardar esta gravação. Exporte antes de fechar a página.')}};
 
 /* áudio */
 const AC=self.AudioContext||self.webkitAudioContext;
@@ -197,6 +205,7 @@ const levels=()=>{for(const t of act())if(t.n){const k=ctx.currentTime;t.n.g.gai
 const seekV=(v,x)=>new Promise(r=>{v.pause();v.playbackRate=1;x=Math.max(0,x);if(Math.abs(v.currentTime-x)<.01)return r();const d=()=>{clearTimeout(k);v.removeEventListener('seeked',d);r()},k=setTimeout(d,900);v.addEventListener('seeked',d);try{v.currentTime=x}catch{d()}});
 const prep=(from,skip)=>Promise.all(act().filter(t=>t.v&&t!==skip).map(t=>seekV(t.v,from+vOff(t))));
 const start=(from,at,mode,skip,stopAt)=>{tp={from,at,mode,skip,stopAt};for(const t of act()){if(t===skip)continue;const s=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createStereoPanner(),r=ctx.createGain();s.buffer=t.buf;g.gain.value=aud(t);p.pan.value=t.pan/100;r.gain.value=t.rev/100;s.connect(g).connect(p).connect(mix);p.connect(r).connect(conv);t.n={s,g,p,r};const o=from+aOff(t);if(o<t.buf.duration)s.start(at+Math.max(0,-o),Math.max(0,o))}loop()};
+const cutS=()=>{const e=end();if(P.in>0&&P.in>e-1||P.out!=null&&P.out<P.in+1)return[0,e];return[P.in,Math.min(P.out??e,e)]};
 const now=()=>tp?ctx.currentTime-tp.at+tp.from:pos;
 const halt=()=>{if(!tp)return;pos=clamp(now(),0,end());for(const t of Object.values(T)){if(t.n){try{t.n.s.stop()}catch{}t.n.p.disconnect();t.n.r.disconnect();t.n=null}t.v?.pause()}tp=null;ui()};
 const loop=()=>{if(!tp)return;const n=now(),heard=n-(tp.mode==='exp'?0:(ctx.outputLatency||0));
@@ -228,7 +237,7 @@ const ui=()=>{camOn();cells();mixer();track();const has=act().length>0;$('recp')
  $('asp').value=P.asp;$('gap').value=P.gap;$('gapv').textContent=P.gap;$('gcol').value=P.gcol;$('bpm').value=C.bpm;$('beats').value=C.beats;$('click').checked=C.click;$('echo').checked=C.echo;$('res').value=C.res;$('lat').value=lat();$('latv').textContent=lat()+' ms'+(C.lat==null?' (estimado)':'');
  $('lays').innerHTML=Object.entries(LAY).map(([k,r])=>`<button data-l="${k}" aria-label="${r.length} janelas" aria-pressed="${k===P.lay}"><span>${r.map(q=>`<s style="left:${q[0]*100}%;top:${q[1]*100}%;width:${q[2]*100}%;height:${q[3]*100}%"></s>`).join('')}</span></button>`).join('');
  const h=Object.keys(T).length-act().length;$('hid').textContent=h?`${h} gravação(ões) fora deste layout continuam guardadas e voltam em um layout maior.`:'';
- $('cut').textContent=`O vídeo vai de ${fmt(P.in)} até ${fmt(Math.min(P.out??end(),end()))}.`;$('xfps').value=C.xfps;netUI();if(!tp)paintPos(pos)};
+ {const[a,b]=cutS(),e=end(),part=b-a<e-.05;$('cut').textContent=part?`Só um trecho será exportado: de ${fmt(a)} até ${fmt(b)}. A música inteira tem ${fmt(e)}.`:`A música inteira será exportada: ${fmt(e)}.`;$('mclr').disabled=!part;if(!xp)$('exp').textContent=part?`Exportar trecho de ${fmt(b-a)}`:`Exportar vídeo de ${fmt(e)}`}$('xfps').value=C.xfps;netUI();if(!tp)paintPos(pos)};
 
 /* tocar */
 const play=async from=>{if(from>=end()-.05)from=0;session(live?'play-and-record':'playback');await wake();busy=true;await prep(from);busy=false;start(from,ctx.currentTime+.12,'play',null,end());ui()};
@@ -301,27 +310,49 @@ $('cal').onclick=async()=>{if(busy)return;busy=true;halt();$('cal').disabled=tru
 
 /* exportar */
 const NET=[['reels','Instagram Reels','9:16',1200,180,'Até 20 minutos. Acima de 3, o Instagram não recomenda o vídeo a quem não segue você.'],['stories','Instagram Stories','9:16',60,0,'Até 60 segundos por story. Vídeos maiores são divididos.'],['feed','Instagram feed','4:5',1200,180,'Vertical 4:5, ocupa mais espaço no feed que o quadrado. Acima de 3 minutos, o alcance cai.'],['tiktok','TikTok','9:16',600,0,'Envio pelo celular de até 10 minutos. Algumas contas aceitam até 60.'],['shorts','YouTube Shorts','9:16',180,0,'Até 3 minutos. Acima disso, sai como vídeo comum.'],['youtube','YouTube','16:9',0,0,'Vídeo horizontal, sem limite prático para uma música.'],['zap','WhatsApp Status','9:16',90,0,'Até 1 minuto e 30 segundos.'],['livre','Outro','',0,0,'Usa o formato escolhido em Layout.']];
-const cutS=()=>[P.in,Math.min(P.out??end(),end())];
+
 const netUI=()=>{const N=NET.find(n=>n[0]===P.net)||NET[7];$('nets').innerHTML=NET.map(([k,n,a])=>{const f=a||P.asp,[w,q]=f.split(':');return `<button data-n="${k}" aria-pressed="${k===N[0]}"><s style="aspect-ratio:${w}/${q};${w/q>1?'width:30px;height:auto':''}"></s><span>${n}</span><small>${a||'Formato atual'}</small></button>`}).join('');$('nnote').textContent=N[5];
  const[a,b]=cutS(),d=b-a,lim=N[3]&&d>N[3]+.05?N[3]:N[4]&&d>N[4]+.05?N[4]:0;$('warn').hidden=!lim;if(lim){const hard=lim===N[3];$('warn').firstElementChild.textContent=`O trecho tem ${fmt(d)}. ${hard?'O limite é':'O recomendado é até'} ${fmt(lim)}. Leve o cursor até o ponto em que quer começar.`;$('fit').textContent='Usar '+fmt(lim)+' a partir de '+fmt(pos>=end()-1?0:pos);$('fit').onclick=()=>{P.in=pos>=end()-1?0:pos;P.out=Math.min(end(),P.in+lim);save();ui()}}};
 $('nets').onclick=e=>{const k=e.target.closest('button')?.dataset.n;if(!k||busy)return;P.net=k;const n=NET.find(x=>x[0]===k);if(n[2])P.asp=n[2];save();ui()};$('xfps').onchange=e=>{C.xfps=+e.target.value;save()};
-$('min').onclick=()=>{P.in=Math.min(pos,(P.out??end())-.5);P.in=Math.max(0,P.in);save();ui()};$('mout').onclick=()=>{P.out=Math.max(pos,P.in+.5);save();ui()};$('mclr').onclick=()=>{P.in=0;P.out=null;save();ui()};
+$('min').onclick=()=>{if(pos>end()-1)return toast('Leve o cursor para antes do fim da música e toque em Começar aqui.');P.in=pos;if(P.out!=null&&P.out<P.in+1)P.out=null;save();ui()};$('mout').onclick=()=>{if(pos<P.in+1)return toast('Leve o cursor até o ponto em que o vídeo deve terminar e toque em Terminar aqui.');P.out=pos>=end()-.05?null:pos;save();ui()};$('mclr').onclick=()=>{P.in=0;P.out=null;save();ui()};
 const draw=(g,W,H)=>{g.fillStyle=P.gcol;g.fillRect(0,0,W,H);rects(W,H).forEach(([x,y,w,h],i)=>{g.save();g.beginPath();g.rect(x,y,w,h);g.clip();const t=T[i],v=t?.v;if(v&&v.readyState>=2&&v.videoWidth){const s=Math.max(w/v.videoWidth,h/v.videoHeight)*t.zoom/100,a=v.videoWidth*s,b=v.videoHeight*s;g.translate(x,y);if(t.mir){g.translate(w,0);g.scale(-1,1)}g.drawImage(v,(w-a)*t.fx/100,(h-b)*t.fy/100,a,b)}else{g.fillStyle=COL[i%9];g.fillRect(x,y,w,h);if(t){g.fillStyle='#e2e8f0';g.font=`700 ${Math.min(w,h)*.09}px sans-serif`;g.textAlign='center';g.fillText(t.name,x+w/2,y+h/2,w*.9)}}g.restore()})};
-let xp=null,outF=null;
-$('exp').onclick=async()=>{if(xp)return xp();if(busy)return;halt();busy=true;ui();let dst,abort=false;const cv=$('cv');try{session('playback');await wake();awake(true);$('cut').textContent='Preparando a afinação…';await Promise.all(act().map(t=>t.pj));const r=ratio(),S=+C.res,W=Math.round((r>=1?S*r:S)/2)*2,H=Math.round((r>=1?S:S/r)/2)*2;cv.width=W;cv.height=H;const g=cv.getContext('2d');const a=P.in,b=Math.min(P.out??end(),end());await prep(a);draw(g,W,H);cv.hidden=false;
+let outF=null;
+$('exp').onclick=async()=>{if(xp)return xp();if(busy)return;halt();busy=true;ui();let dst,abort=false;const cv=$('cv');try{session('playback');await wake();awake(true);$('cut').textContent='Preparando a afinação…';await Promise.all(act().map(t=>t.pj));const r=ratio(),S=+C.res,W=Math.round((r>=1?S*r:S)/2)*2,H=Math.round((r>=1?S:S/r)/2)*2;cv.width=W;cv.height=H;const g=cv.getContext('2d');const[a,b]=cutS();await prep(a);draw(g,W,H);cv.hidden=false;
  dst=ctx.createMediaStreamDestination();master.connect(dst);const type=mime(['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm']);const ms=new MediaStream([...cv.captureStream(+C.xfps).getVideoTracks(),...dst.stream.getAudioTracks()]),mr=new MediaRecorder(ms,{...(type?{mimeType:type}:{}),videoBitsPerSecond:(S>=1080?9e6:5e6)*(C.xfps>30?1.4:1),audioBitsPerSecond:192e3}),ch=[];mr.ondataavailable=e=>e.data.size&&ch.push(e.data);const fin=new Promise((ok,no)=>{mr.onstop=ok;mr.onerror=e=>no(e.error||e)});
  mr.start(1000);start(a,ctx.currentTime+.1,'exp',null,b);$('exp').disabled=false;$('exp').textContent='Cancelar exportação';
  const vis=()=>{if(document.hidden&&xp){toast('Exportação cancelada: a tela saiu do app.');xp()}};document.addEventListener('visibilitychange',vis);
  tp.tick=n=>{draw(g,W,H);$('cut').textContent='Exportando: '+Math.round(clamp((n-a)/(b-a),0,1)*100)+'%'};const stop=()=>{if(mr.state!=='inactive')mr.stop();halt()};tp.done=stop;xp=()=>{abort=true;stop()};
  await fin;document.removeEventListener('visibilitychange',vis);if(!abort){const m=(mr.mimeType||ch[0]?.type||'video/mp4').split(';')[0],x=m.includes('webm')?'webm':'mp4';outF=new File(ch,'banda-de-um'+(P.net==='livre'?'':'-'+P.net)+'.'+x,{type:m});if($('ov').src)URL.revokeObjectURL($('ov').src);$('ov').src=URL.createObjectURL(outF);$('share').hidden=!navigator.canShare?.({files:[outF]});$('onote').textContent=`${NET.find(n=>n[0]===P.net)[1]==='Outro'?'':NET.find(n=>n[0]===P.net)[1]+', '}${W} × ${H}, ${fmt(b-a)}, ${Math.max(1,Math.round(outF.size/1e6))} MB. No iPhone, toque em Compartilhar e escolha o app. Se ele não aparecer, use Salvar Vídeo e publique pela galeria.`;$('out').showModal()}
  }catch(e){halt();toast('A exportação falhou: '+(e.message||e)+'. Tente em 720p.')}
- if(dst)master.disconnect(dst);cv.hidden=true;xp=null;busy=false;awake(false);$('exp').textContent='Exportar vídeo';pos=0;ui();prep(0)};
+ if(dst)master.disconnect(dst);cv.hidden=true;xp=null;busy=false;awake(false);pos=0;ui();prep(0)};
 $('share').onclick=()=>navigator.share({files:[outF]}).catch(()=>{});$('down').onclick=()=>{const a=document.createElement('a');a.href=$('ov').src;a.download=outF.name;a.click()};$('oclose').onclick=()=>{$('ov').pause();$('out').close()};
-$('novo').onclick=()=>Object.keys(T).length?$('ask').showModal():toast('O projeto já está vazio.');$('no').onclick=()=>$('ask').close();
-$('yes').onclick=async()=>{halt();$('toast').hidden=true;const all=Object.values(T);T={};all.forEach(drop);P=newP();sel=null;pos=0;$('ask').close();await saveNow();ui()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)rec.stop();else if(tp?.mode==='play')halt()}});
+/* projetos */
+const nid=x=>x+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const head=()=>{const q=LIST.find(x=>x.id===PID);$('pname').textContent=q?.name||''};
+const clearT=()=>{halt();$('toast').hidden=true;lastOld=retire(lastOld,null);for(const t of Object.values(T)){t.job=0;t.v?.removeAttribute('src');if(t.url)URL.revokeObjectURL(t.url)}T={};sel=null;pos=0};
+const media=x=>{const i=new Int16Array(x.pcm),b=ctx.createBuffer(1,Math.max(1,i.length),x.rate),f=b.getChannelData(0);for(let n=0;n<i.length;n++)f[n]=i[n]/32767;return b};
+const openP=async id=>{const d=await idb('get','p:'+id);clearT();PID=id;P=Object.assign(newP(),d?.P);let miss=0;if(d&&Object.keys(d.m).length)mkctx();for(const k in d?.m||{}){const x=await idb('get',d.m[k].id);if(!x){miss++;continue}T[k]=mk(d.m[k],media(x),x.vid?new Blob([x.vid],{type:x.type}):null);if(T[k].tOn)tune(T[k])}
+ await idb('put',id,'cur');head();const q=LIST.find(x=>x.id===id);say(q?.at?'Salvo '+when(q.at):'');ui();if(miss)toast(miss+' gravação(ões) deste projeto não foram encontradas neste aparelho.')};
+const when=t=>{const d=new Date(t);return d.toDateString()===new Date().toDateString()?'hoje às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'em '+d.toLocaleDateString('pt-BR')};
+const newProj=async()=>{const id=nid('p');let n=1;while(LIST.some(x=>x.name==='Música '+n))n++;LIST.unshift({id,name:'Música '+n,at:Date.now(),n:0,dur:0});clearT();PID=id;P=newP();head();await saveNow();ui()};
+const plist=()=>{const o=$('plist');o.textContent='';for(const q of [...LIST].sort((a,b)=>b.at-a.at)){const d=document.createElement('div'),i=document.createElement('span'),s=document.createElement('strong'),m=document.createElement('small'),a=document.createElement('button'),x=document.createElement('button');s.textContent=q.name;m.textContent=(q.n===1?'1 parte':q.n+' partes')+', '+fmt(q.dur||0)+', '+when(q.at);i.append(s,m);
+ a.textContent=q.id===PID?'Aberto':'Abrir';a.disabled=q.id===PID;a.onclick=async()=>{a.disabled=true;await saveNow();await openP(q.id);$('ask').close()};
+ x.textContent='Apagar';x.setAttribute('aria-label','Apagar '+q.name);x.onclick=async()=>{if(!x.dataset.ok){x.dataset.ok=1;x.textContent='Confirmar';x.className='red';setTimeout(()=>{delete x.dataset.ok;x.textContent='Apagar';x.className=''},5000);return}const cur=q.id===PID;if(cur){clearTimeout(st);clearT();PID=null}const dd=await idb('get','p:'+q.id);for(const k in dd?.m||{})await idb('delete',dd.m[k].id);await idb('delete','p:'+q.id);LIST=LIST.filter(z=>z.id!==q.id);await idb('put',LIST,'list');if(cur){const nx=[...LIST].sort((a,b)=>b.at-a.at)[0];if(nx)await openP(nx.id);else await newProj()}$('pren').value=LIST.find(z=>z.id===PID).name;plist()};d.append(i,a,x);o.append(d)}};
+const bkReset=()=>{bkF=null;$('bk').textContent='Preparar cópia';$('bk').className='';$('bk').disabled=false;$('bks').textContent=''};let bkF=null;
+$('novo').onclick=async()=>{halt();await saveNow();$('pren').value=LIST.find(x=>x.id===PID)?.name||'';bkReset();plist();$('ask').showModal()};$('no').onclick=()=>$('ask').close();
+$('pren').oninput=e=>{const q=LIST.find(x=>x.id===PID);q.name=e.target.value.trim()||'Sem nome';head();save();const s=[...$('plist').children].find(d=>d.children[1].disabled);if(s)s.querySelector('strong').textContent=q.name};
+$('yes').onclick=async()=>{await saveNow();await newProj();$('ask').close();toast('Projeto novo aberto. O anterior continua em Projetos.')};
+/* cópia: "BDU1" + tamanho do cabeçalho + JSON + (pcm, vídeo) de cada parte */
+$('bk').onclick=async()=>{if(bkF){if(navigator.canShare?.({files:[bkF]}))try{await navigator.share({files:[bkF]});return}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(bkF);a.download=bkF.name;a.click();return}
+ $('bk').disabled=true;$('bks').textContent='Preparando…';try{await saveNow();const d=await idb('get','p:'+PID),q=LIST.find(x=>x.id===PID),parts=[],md=[];for(const k in d.m){const x=await idb('get',d.m[k].id);if(!x)continue;md.push({k,rate:x.rate,type:x.type,p:x.pcm.byteLength,v:x.vid?x.vid.byteLength:0});parts.push(x.pcm);if(x.vid)parts.push(x.vid)}
+ const j=new TextEncoder().encode(JSON.stringify({name:q.name,P:d.P,m:d.m,md}));bkF=new File(['BDU1',new Uint32Array([j.length]),j,...parts],(q.name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'projeto')+'.banda',{type:'application/octet-stream'});$('bk').textContent='Salvar cópia';$('bk').className='main';$('bks').textContent=`Cópia pronta: ${Math.max(1,Math.round(bkF.size/1e6))} MB. Toque em Salvar cópia e escolha onde guardar.`}catch(e){$('bks').textContent='Não foi possível preparar a cópia.'}$('bk').disabled=false};
+$('bkin').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('bks').textContent='Abrindo a cópia…';const ids=[];try{if(await f.slice(0,4).text()!=='BDU1')throw 0;const n=new Uint32Array(await f.slice(4,8).arrayBuffer())[0],j=JSON.parse(await f.slice(8,8+n).text());let o=8+n;const m={};for(const x of j.md){if(o+x.p+x.v>f.size)throw 0;const id=nid('t');ids.push(id);await idb('put',{pcm:await f.slice(o,o+x.p).arrayBuffer(),rate:x.rate,vid:x.v?await f.slice(o+x.p,o+x.p+x.v).arrayBuffer():null,type:x.type},id);o+=x.p+x.v;m[x.k]={...j.m[x.k],id}}
+ await saveNow();const id=nid('p');await idb('put',{P:j.P,m},'p:'+id);LIST.unshift({id,name:String(j.name).slice(0,60),at:Date.now(),n:j.md.length,dur:0});await idb('put',LIST,'list');await openP(id);await saveNow();$('ask').close();toast('Cópia aberta como um projeto novo.')}catch{for(const i of ids)await idb('delete',i).catch(()=>{});$('bks').textContent='Este arquivo não é uma cópia do Banda de Um, está incompleto ou não há espaço no aparelho.'}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!rec)saveNow();if(rec)rec.stop();else if(tp?.mode==='play')halt()}});
 addEventListener('resize',size);
 ui();
-(async()=>{try{const d=await idb('get','proj');if(d){Object.assign(P,d.P);Object.assign(C,d.C);if(Object.keys(d.m).length)mkctx();for(const k in d.m){const x=await idb('get',d.m[k].id);if(!x)continue;const i=new Int16Array(x.pcm),b=ctx.createBuffer(1,i.length,x.rate),f=b.getChannelData(0);for(let n=0;n<i.length;n++)f[n]=i[n]/32767;T[k]=mk(d.m[k],b,x.vid?new Blob([x.vid],{type:x.type}):null);if(T[k].tOn)tune(T[k])}}}catch{toast('Este navegador não permite guardar gravações. Exporte antes de fechar.')}ui()})();
+(async()=>{busy=true;try{LIST=await idb('get','list')||[];let cur=await idb('get','cur');const c=await idb('get','cfg');if(c)Object.assign(C,c);
+ const old=await idb('get','proj');if(old){if(!c)Object.assign(C,old.C);const n=Object.keys(old.m).length;if(n){cur='p-antigo';await idb('put',{P:old.P,m:old.m},'p:'+cur);if(!LIST.some(x=>x.id===cur))LIST.unshift({id:cur,name:'Música 1',at:Date.now(),n,dur:0});await idb('put',LIST,'list');await idb('put',cur,'cur')}await idb('put',C,'cfg');await idb('delete','proj')}
+ busy=false;if(!LIST.length)await newProj();else{await openP(LIST.some(x=>x.id===cur)?cur:LIST[0].id);if(old)await saveNow()}}catch(e){busy=false;if(!PID){PID='x';LIST=[{id:'x',name:'Sem salvar'}];head()}say('Não foi salvo',1);toast('Este navegador não permite guardar gravações. Exporte antes de fechar.');ui()}})();
 }
 </script></body></html>

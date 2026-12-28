@@ -24,7 +24,11 @@ Reels, Stories, feed do Instagram, TikTok, YouTube Shorts, YouTube e WhatsApp St
 
 ## Observações
 
-Use fone com fio. As gravações ficam só no aparelho, no armazenamento do navegador.
+Use fone com fio. As gravações ficam só no aparelho, no armazenamento do navegador, e são salvas sozinhas.
+
+## Projetos
+
+Cada música é um projeto. Em **Projetos** dá para abrir, renomear, apagar e continuar outro dia. **Preparar cópia** gera um arquivo `.banda` com todas as partes, para guardar fora do aparelho e reabrir em **Abrir cópia**.
 
 ## Código
 
