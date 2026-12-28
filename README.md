@@ -20,6 +20,18 @@ App web para gravar vídeos de música em várias janelas simultâneas: grave o 
 
 Nivelamento automático, graves, médios, agudos, compressor, corte de ruído nas pausas, reverb e eco, com ajustes prontos por instrumento. **Exportar só o áudio** gera um WAV estéreo.
 
+## Música guia
+
+Um playback que toca no fone e não ocupa janela. Só entra no arquivo exportado se você marcar.
+
+## Filtros e marca d'água
+
+Filtros e brilho por janela, em **Imagem**. Texto e logo sobre o vídeo, em **Layout**.
+
+## Gravar com outra pessoa
+
+Envie a cópia `.banda`. A pessoa abre, grava a parte dela e devolve uma cópia nova.
+
 ## Salvamento durante a gravação
 
 A cada 2 segundos o app guarda o que já foi gravado. Se a página cair, ele oferece recuperar ao reabrir.
