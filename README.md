@@ -16,6 +16,10 @@ App web para gravar vídeos de música em várias janelas simultâneas: grave o 
 - **Afinador ao vivo:** aparece na tela de gravação, com nota e desvio em cents.
 - **Correção:** toque em uma janela gravada e ligue **Corrigir afinação**. Escolha tom, escala, intensidade e estilo. Serve para voz ou instrumento que toca uma nota por vez, não para acordes. O áudio original fica guardado.
 
+## Editar e finalizar
+
+A aba **Editar** reúne volume dos quadros, reverb, delay e afinação. Na exportação, **Volume final no padrão das redes** leva o som a cerca de -14 LUFS.
+
 ## Som de cada janela
 
 Nivelamento automático, graves, médios, agudos, compressor, corte de ruído nas pausas, reverb e eco, com ajustes prontos por instrumento. **Exportar só o áudio** gera um WAV estéreo.
@@ -50,7 +54,7 @@ Use fone com fio. As gravações ficam só no aparelho, no armazenamento do nave
 
 ## Passo a passo
 
-Uma música nova começa pela guia e pelo formato. Cada janela segue: o que gravar, som, câmera, gravar e conferir. Para usar sem isso, desmarque **Gravar com o passo a passo** em **Ritmo**.
+Uma música nova começa pelo primeiro vídeo, importado (do Audigo ou da câmera) ou gravado no app, e pelo formato. Cada janela segue: o que gravar, som, câmera, gravar e conferir. Para usar sem isso, desmarque **Gravar com o passo a passo** em **Ritmo**.
 
 ## Projetos
 
