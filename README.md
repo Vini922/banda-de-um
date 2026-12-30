@@ -48,6 +48,10 @@ Reels, Stories, feed do Instagram, TikTok, YouTube Shorts, YouTube e WhatsApp St
 
 Use fone com fio. As gravações ficam só no aparelho, no armazenamento do navegador, e são salvas sozinhas.
 
+## Passo a passo
+
+Uma música nova começa pela guia e pelo formato. Cada janela segue: o que gravar, som, câmera, gravar e conferir. Para usar sem isso, desmarque **Gravar com o passo a passo** em **Ritmo**.
+
 ## Projetos
 
 Cada música é um projeto. Em **Projetos** dá para abrir, renomear, apagar e continuar outro dia. **Preparar cópia** gera um arquivo `.banda` com todas as partes, para guardar fora do aparelho e reabrir em **Abrir cópia**.
