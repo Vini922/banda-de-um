@@ -18,7 +18,7 @@ App web para gravar vídeos de música em várias janelas simultâneas: grave o 
 
 ## Editar e finalizar
 
-A aba **Editar** reúne volume dos quadros, reverb, delay e afinação. Na exportação, **Volume final no padrão das redes** leva o som a cerca de -14 LUFS.
+A aba **Editar** reúne volume das janelas, regravar, reverb, delay e afinação. Na exportação, **Volume final no padrão das redes** leva o som a cerca de -14 LUFS.
 
 ## Som de cada janela
 
